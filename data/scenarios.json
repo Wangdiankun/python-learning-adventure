@@ -1,0 +1,22 @@
+{
+  "data_detective": {
+    "id": "data_detective",
+    "title": "🔍 数据侦探",
+    "description": "掌握Python文件处理和数据分析能力",
+    "story": "欢迎加入数据侦探局！在这里，你将学会使用Python从各种文件中提取、分析和处理数据。每个案件都是一个真实的数据挑战，完成后你将获得强大的数据处理技能。",
+    "capability": "Python可以轻松处理文本文件、CSV数据、JSON数据等各种格式，进行数据清洗、统计分析、报告生成等工作。这是数据科学和自动化办公的基础技能。",
+    "total_challenges": 5,
+    "difficulty": "初级",
+    "estimated_time": "2-3小时",
+    "skills": [
+      "文件读写操作",
+      "字符串处理",
+      "条件判断和循环",
+      "函数定义",
+      "数据结构使用",
+      "异常处理"
+    ],
+    "badge_icon": "🕵️‍♂️",
+    "completion_badge": "数据侦探大师"
+  }
+}

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Python学习冒险 - 开始你的编程之旅{% endblock %}
+
+{% block content %}
+<!-- 欢迎区域 -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>🎯 Python学习冒险</h1>
+        <p class="hero-subtitle">通过实战场景掌握Python编程，从小白到高手的进阶之路</p>
+        
+        <!-- 总体进度 -->
+        <div class="progress-overview">
+            <div class="progress-bar-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ (user_stats.global_stats.total_challenges_completed / 5 * 100) if user_stats.global_stats.total_challenges_completed else 0 }}%"></div>
+                </div>
+                <span class="progress-text">
+                    {{ user_stats.global_stats.total_challenges_completed or 0 }}/5 挑战完成
+                </span>
+            </div>
+            
+            <div class="stats-row">
+                <div class="stat-item">
+                    <span class="stat-number">{{ user_stats.global_stats.total_points or 0 }}</span>
+                    <span class="stat-label">总积分</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ user_stats.global_stats.total_badges or 0 }}</span>
+                    <span class="stat-label">获得徽章</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ user_stats.profile.current_streak or 0 }}</span>
+                    <span class="stat-label">连续学习</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 学习场景 -->
+<section class="scenarios">
+    <div class="container">
+        <h2 class="section-title">🗺️ 选择你的学习路径</h2>
+        <div class="scenario-grid">
+            
+            {% for scenario_id, scenario in scenarios.items() %}
+            <div class="scenario-card {% if user_stats.scenarios[scenario_id].progress > 0 %}in-progress{% endif %} {% if user_stats.scenarios[scenario_id].progress >= 1.0 %}completed{% endif %}">
+                <div class="scenario-icon">{{ scenario.badge_icon }}</div>
+                <h3>{{ scenario.title }}</h3>
+                <p class="scenario-description">{{ scenario.description }}</p>
+                
+                <!-- 场景进度 -->
+                <div class="scenario-progress">
+                    <div class="progress-bar mini">
+                        <div class="progress-fill" style="width: {{ user_stats.scenarios[scenario_id].progress * 100 }}%"></div>
+                    </div>
+                    <span class="progress-text">{{ (user_stats.scenarios[scenario_id].progress * 100) | round }}%</span>
+                </div>
+                
+                <!-- 场景信息 -->
+                <div class="scenario-info">
+                    <div class="info-row">
+                        <span>⚡ {{ scenario.difficulty }}</span>
+                        <span>⏱️ {{ scenario.estimated_time }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span>🎯 {{ scenario.total_challenges }}个挑战</span>
+                        <span>🏅 {{ user_stats.scenarios[scenario_id].badges_earned | length }}个徽章</span>
+                    </div>
+                </div>
+                
+                <!-- 操作按钮 -->
+                <div class="scenario-actions">
+                    {% if user_stats.scenarios[scenario_id].progress == 0 %}
+                        <a href="/scenario/{{ scenario_id }}" class="btn btn-primary">🚀 开始学习</a>
+                    {% elif user_stats.scenarios[scenario_id].progress >= 1.0 %}
+                        <a href="/scenario/{{ scenario_id }}" class="btn btn-success">✅ 已完成</a>
+                        <button onclick="resetScenario('{{ scenario_id }}')" class="btn btn-secondary">🔄 重新开始</button>
+                    {% else %}
+                        <a href="/challenge/{{ scenario_id }}/{{ user_stats.scenarios[scenario_id].current_challenge }}" class="btn btn-primary">🎯 继续挑战</a>
+                        <a href="/scenario/{{ scenario_id }}" class="btn btn-secondary">📋 查看进度</a>
+                    {% endif %}
+                </div>
+                
+                <!-- 完成状态标记 -->
+                {% if user_stats.scenarios[scenario_id].progress >= 1.0 %}
+                <div class="completion-badge">🏆</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+        </div>
+    </div>
+</section>
+
+<!-- Python能力展示 -->
+<section class="capabilities">
+    <div class="container">
+        <h2 class="section-title">🐍 Python能做什么？</h2>
+        <div class="capability-grid">
+            <div class="capability-item">
+                <div class="capability-icon">🔍</div>
+                <h4>数据处理</h4>
+                <p>从文本文件中提取信息，分析数据，生成报告</p>
+            </div>
+            <div class="capability-item">
+                <div class="capability-icon">🤖</div>
+                <h4>自动化任务</h4>
+                <p>批量处理文件，自动化重复性工作</p>
+            </div>
+            <div class="capability-item">
+                <div class="capability-icon">🌐</div>
+                <h4>网络交互</h4>
+                <p>获取网络数据，与API交互，爬取信息</p>
+            </div>
+            <div class="capability-item">
+                <div class="capability-icon">🎨</div>
+                <h4>可视化</h4>
+                <p>创建图表，数据可视化，图形界面</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 快速开始 -->
+{% if user_stats.global_stats.total_challenges_completed == 0 %}
+<section class="quick-start">
+    <div class="container">
+        <h2>👋 第一次来到这里？</h2>
+        <p>建议从<strong>数据侦探</strong>开始你的Python学习之旅！</p>
+        <a href="/scenario/data_detective" class="btn btn-primary btn-large">🔍 开始数据侦探之旅</a>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function resetScenario(scenarioId) {
+    if (confirm('确定要重置这个场景的进度吗？这将清除所有相关的学习记录。')) {
+        fetch(`/api/reset/${scenarioId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('重置失败，请重试');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('重置失败，请重试');
+        });
+    }
+}
+</script>
+{% endblock %}

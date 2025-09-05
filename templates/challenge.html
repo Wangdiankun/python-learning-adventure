@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+
+{% block title %}{{ challenge.title }} - {{ scenario.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/editor/editor.main.css">
+{% endblock %}
+
+{% block content %}
+<!-- 挑战头部 -->
+<section class="challenge-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">首页</a> > 
+            <a href="/scenario/{{ scenario_id }}">{{ scenario.title }}</a> > 
+            <span>{{ challenge.title }}</span>
+        </div>
+        
+        <div class="challenge-title">
+            <h1>{{ challenge.title }}</h1>
+            <div class="challenge-meta">
+                <span class="difficulty">难度: {{ '⭐' * challenge.difficulty }}</span>
+                <span class="points">💎 {{ challenge.points }}积分</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 主要内容区 -->
+<section class="challenge-content">
+    <div class="container">
+        <div class="challenge-layout">
+            
+            <!-- 左侧：说明区 -->
+            <div class="challenge-description">
+                <!-- 故事背景 -->
+                <div class="story-section">
+                    <h3>📖 故事背景</h3>
+                    <div class="story-content">
+                        {{ challenge.story }}
+                    </div>
+                </div>
+                
+                <!-- 任务描述 -->
+                <div class="task-section">
+                    <h3>🎯 你的任务</h3>
+                    <div class="task-content">
+                        {{ challenge.task }}
+                    </div>
+                </div>
+                
+                <!-- 知识点 -->
+                <div class="concepts-section">
+                    <h3>💡 本关知识点</h3>
+                    <div class="concepts-list">
+                        {% for concept in challenge.concepts %}
+                        <span class="concept-tag">{{ concept }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- 提示系统 -->
+                <div class="hints-section">
+                    <h3>💭 需要帮助？</h3>
+                    <div class="hint-buttons">
+                        <button class="btn btn-hint" onclick="getHint(1)">💡 思路提示</button>
+                        <button class="btn btn-hint" onclick="getHint(2)">🔧 技术提示</button>
+                        <button class="btn btn-hint" onclick="getHint(3)">📝 代码示例</button>
+                    </div>
+                    <div id="hintContent" class="hint-content hidden"></div>
+                </div>
+            </div>
+            
+            <!-- 右侧：编程区 -->
+            <div class="challenge-coding">
+                <!-- 代码编辑器 -->
+                <div class="editor-section">
+                    <div class="editor-header">
+                        <h4>✏️ 编写你的代码</h4>
+                        <div class="editor-actions">
+                            <button class="btn btn-secondary" onclick="resetCode()">🔄 重置</button>
+                            <button class="btn btn-primary" onclick="runCode()">▶️ 运行</button>
+                            <button class="btn btn-success" onclick="testCode()">🧪 测试</button>
+                        </div>
+                    </div>
+                    <div id="codeEditor" class="code-editor"></div>
+                </div>
+                
+                <!-- 输出区 -->
+                <div class="output-section">
+                    <div class="output-header">
+                        <h4>📄 运行结果</h4>
+                        <div class="output-actions">
+                            <button class="btn btn-secondary" onclick="clearOutput()">🗑️ 清除</button>
+                        </div>
+                    </div>
+                    <div id="outputArea" class="output-area">
+                        <div class="output-placeholder">点击"运行"按钮执行你的代码</div>
+                    </div>
+                </div>
+                
+                <!-- 测试结果区 -->
+                <div id="testResults" class="test-results hidden">
+                    <div class="test-header">
+                        <h4>🧪 测试结果</h4>
+                    </div>
+                    <div class="test-content">
+                        <div id="testContent"></div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</section>
+
+<!-- 成功完成弹窗 -->
+<div id="successModal" class="modal">
+    <div class="modal-content success-modal">
+        <h2>🎉 挑战完成！</h2>
+        <div id="successContent">
+            <div class="success-stats">
+                <div class="stat">
+                    <span class="stat-value" id="earnedPoints">0</span>
+                    <span class="stat-label">积分</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="executionTime">0</span>
+                    <span class="stat-label">执行时间(秒)</span>
+                </div>
+            </div>
+            <div id="newAchievements" class="achievements-list"></div>
+        </div>
+        <div class="modal-actions">
+            <button onclick="nextChallenge()" class="btn btn-primary">➡️ 下一个挑战</button>
+            <button onclick="backToScenario()" class="btn btn-secondary">📋 查看进度</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script>
+<script>
+// 全局变量
+let editor;
+const scenarioId = '{{ scenario_id }}';
+const challengeId = {{ challenge.id }};
+const starterCode = `{{ challenge.starter_code | safe }}`;
+
+// 初始化Monaco编辑器
+require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs' } });
+require(['vs/editor/editor.main'], function () {
+    editor = monaco.editor.create(document.getElementById('codeEditor'), {
+        value: starterCode,
+        language: 'python',
+        theme: 'vs-dark',
+        fontSize: 14,
+        minimap: { enabled: false },
+        scrollBeyondLastLine: false,
+        wordWrap: 'on',
+        automaticLayout: true
+    });
+    
+    // 自动保存代码
+    editor.onDidChangeModelContent(() => {
+        localStorage.setItem(`code_${scenarioId}_${challengeId}`, editor.getValue());
+    });
+    
+    // 加载之前保存的代码
+    const savedCode = localStorage.getItem(`code_${scenarioId}_${challengeId}`);
+    if (savedCode && savedCode !== starterCode) {
+        editor.setValue(savedCode);
+    }
+});
+
+// 运行代码
+function runCode() {
+    const code = editor.getValue();
+    if (!code.trim()) {
+        showOutput('请先编写一些代码！', 'error');
+        return;
+    }
+    
+    showOutput('代码执行中...', 'info');
+    
+    fetch('/api/execute', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            code: code,
+            scenario_id: scenarioId,
+            challenge_id: challengeId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            let output = data.output || '(无输出)';
+            if (data.error) {
+                output += '\n\n⚠️ 警告:\n' + data.error;
+            }
+            showOutput(output, 'success');
+        } else {
+            showOutput('❌ 执行失败:\n' + data.error, 'error');
+        }
+        
+        // 更新执行时间
+        if (data.execution_time) {
+            document.querySelector('.editor-header h4').textContent = 
+                `✏️ 编写你的代码 (上次执行: ${data.execution_time.toFixed(2)}秒)`;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showOutput('网络错误，请重试', 'error');
+    });
+}
+
+// 测试代码
+function testCode() {
+    const code = editor.getValue();
+    if (!code.trim()) {
+        showTestResult(false, '请先编写一些代码！');
+        return;
+    }
+    
+    showTestResult(null, '正在运行测试...');
+    
+    fetch('/api/test', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            code: code,
+            scenario_id: scenarioId,
+            challenge_id: challengeId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        showTestResult(data.passed, data.message);
+        
+        if (data.passed) {
+            // 显示成功弹窗
+            showSuccessModal(data);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showTestResult(false, '测试执行错误，请重试');
+    });
+}
+
+// 获取提示
+function getHint(level) {
+    fetch(`/api/hint/${scenarioId}/${challengeId}/${level}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.hint) {
+            showHint(data.hint);
+        } else {
+            showHint('暂无此级别的提示');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showHint('获取提示失败，请重试');
+    });
+}
+
+// 显示输出
+function showOutput(content, type) {
+    const outputArea = document.getElementById('outputArea');
+    outputArea.innerHTML = `<pre class="output-${type}">${content}</pre>`;
+}
+
+// 显示测试结果
+function showTestResult(passed, message) {
+    const testResults = document.getElementById('testResults');
+    const testContent = document.getElementById('testContent');
+    
+    if (passed === null) {
+        testContent.innerHTML = `<div class="test-running">${message}</div>`;
+    } else if (passed) {
+        testContent.innerHTML = `<div class="test-passed">${message}</div>`;
+    } else {
+        testContent.innerHTML = `<div class="test-failed">${message}</div>`;
+    }
+    
+    testResults.classList.remove('hidden');
+}
+
+// 显示提示
+function showHint(hint) {
+    const hintContent = document.getElementById('hintContent');
+    hintContent.innerHTML = `<div class="hint-text">${hint}</div>`;
+    hintContent.classList.remove('hidden');
+}
+
+// 显示成功弹窗
+function showSuccessModal(data) {
+    document.getElementById('earnedPoints').textContent = data.points || 0;
+    document.getElementById('executionTime').textContent = 
+        data.execution_result ? data.execution_result.execution_time.toFixed(2) : '0';
+    
+    // 显示新成就
+    const achievementsDiv = document.getElementById('newAchievements');
+    if (data.achievements && data.achievements.length > 0) {
+        achievementsDiv.innerHTML = '<h4>🏆 获得新成就:</h4>' +
+            data.achievements.map(ach => 
+                `<div class="achievement-item">
+                    <strong>${ach.name}</strong>
+                    <p>${ach.description}</p>
+                </div>`
+            ).join('');
+    } else {
+        achievementsDiv.innerHTML = '';
+    }
+    
+    document.getElementById('successModal').style.display = 'block';
+}
+
+// 重置代码
+function resetCode() {
+    if (confirm('确定要重置代码吗？未保存的修改将丢失。')) {
+        editor.setValue(starterCode);
+        localStorage.removeItem(`code_${scenarioId}_${challengeId}`);
+    }
+}
+
+// 清除输出
+function clearOutput() {
+    document.getElementById('outputArea').innerHTML = 
+        '<div class="output-placeholder">点击"运行"按钮执行你的代码</div>';
+    document.getElementById('testResults').classList.add('hidden');
+}
+
+// 下一个挑战
+function nextChallenge() {
+    window.location.href = `/challenge/${scenarioId}/${challengeId + 1}`;
+}
+
+// 返回场景页面
+function backToScenario() {
+    window.location.href = `/scenario/${scenarioId}`;
+}
+
+// 关闭成功弹窗
+function closeSuccessModal() {
+    document.getElementById('successModal').style.display = 'none';
+}
+
+// 点击弹窗外部关闭
+window.onclick = function(event) {
+    const modal = document.getElementById('successModal');
+    if (event.target == modal) {
+        modal.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

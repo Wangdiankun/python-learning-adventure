@@ -1,0 +1,163 @@
+{
+  "data_detective": [
+    {
+      "id": 1,
+      "title": "读取神秘文件",
+      "story": "数据侦探局收到第一个案件：某学校的成绩系统崩溃了，只剩下一个神秘的文本文件 'grades.txt'。校长急需知道文件里有什么内容。",
+      "task": "你的任务：使用Python打开 'grades.txt' 文件，并显示文件的全部内容。",
+      "concepts": ["文件操作", "变量赋值", "print函数"],
+      "difficulty": 1,
+      "points": 100,
+      "hints": [
+        {
+          "level": 1,
+          "content": "💡 在Python中，要读取文件首先需要'打开'它。就像打开一本书才能阅读内容一样。"
+        },
+        {
+          "level": 2, 
+          "content": "🔧 使用 open() 函数可以打开文件。语法是：open(文件名, 模式)"
+        },
+        {
+          "level": 3,
+          "content": "📝 推荐使用 with 语句来打开文件，它会自动关闭文件：\nwith open('grades.txt', 'r') as file:\n    content = file.read()\n    print(content)"
+        }
+      ],
+      "starter_code": "# 任务：读取 grades.txt 文件并显示内容\n# 提示：使用 with open() 语句\n\n",
+      "test_cases": [
+        {
+          "description": "检查是否正确读取文件",
+          "check_output": true,
+          "expected_contains": ["张三", "数学", "语文"]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "寻找优秀学生",
+      "story": "校长看到成绩单后，想知道哪些学生的数学成绩超过90分。这些优秀学生将获得奖学金！",
+      "task": "分析 'grades.txt' 文件，找出所有数学成绩大于90分的学生姓名，并显示出来。",
+      "concepts": ["条件判断", "字符串分割", "if语句", "循环"],
+      "difficulty": 2,
+      "points": 150,
+      "hints": [
+        {
+          "level": 1,
+          "content": "💡 你需要逐行读取文件，然后判断每行中的数学成绩是否大于90分。"
+        },
+        {
+          "level": 2,
+          "content": "🔧 可以使用 split() 方法分割每行的内容，然后使用 if 语句判断成绩。"
+        },
+        {
+          "level": 3,
+          "content": "📝 示例代码结构：\nwith open('grades.txt', 'r') as file:\n    for line in file:\n        parts = line.strip().split(',')\n        name = parts[0]\n        math_score = int(parts[2])  # 假设数学成绩在第3列\n        if math_score > 90:\n            print(name)"
+        }
+      ],
+      "starter_code": "# 任务：找出数学成绩大于90分的学生\n# 提示：使用 for 循环和 if 条件判断\n\n",
+      "test_cases": [
+        {
+          "description": "检查是否找到正确的优秀学生",
+          "check_output": true,
+          "expected_contains": ["李四", "王五"]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "成绩统计分析师",
+      "story": "校长对成绩数据很满意，现在需要一份详细的统计报告：全校的平均分、最高分、最低分是多少？",
+      "task": "编写程序计算所有学生数学成绩的平均分、最高分和最低分，并以友好的格式显示结果。",
+      "concepts": ["函数定义", "列表操作", "数学运算", "格式化输出"],
+      "difficulty": 3,
+      "points": 200,
+      "hints": [
+        {
+          "level": 1,
+          "content": "💡 你可以先把所有成绩存储到一个列表中，然后使用内置函数进行计算。"
+        },
+        {
+          "level": 2,
+          "content": "🔧 Python内置函数：sum() 求和，max() 最大值，min() 最小值，len() 长度。"
+        },
+        {
+          "level": 3,
+          "content": "📝 示例代码结构：\nscores = []  # 存储所有成绩\nwith open('grades.txt', 'r') as file:\n    for line in file:\n        parts = line.strip().split(',')\n        score = int(parts[2])\n        scores.append(score)\n\naverage = sum(scores) / len(scores)\nprint(f'平均分: {average:.1f}')\nprint(f'最高分: {max(scores)}')\nprint(f'最低分: {min(scores)}')"
+        }
+      ],
+      "starter_code": "# 任务：计算数学成绩的统计信息\n# 提示：使用列表存储成绩，然后计算统计值\n\n",
+      "test_cases": [
+        {
+          "description": "检查统计结果是否正确",
+          "check_output": true,
+          "expected_contains": ["平均分", "最高分", "最低分"]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "自动报告生成器",
+      "story": "校长对你的分析能力印象深刻！现在他希望你能生成一份完整的成绩报告，保存到新文件中，方便分享给其他老师。",
+      "task": "创建一个完整的成绩分析报告，包含每个学生的信息和班级统计，将报告保存到 'report.txt' 文件中。",
+      "concepts": ["文件写入", "字符串格式化", "数据结构", "综合应用"],
+      "difficulty": 4,
+      "points": 250,
+      "hints": [
+        {
+          "level": 1,
+          "content": "💡 你需要读取原文件，分析数据，然后将格式化的报告写入新文件。"
+        },
+        {
+          "level": 2,
+          "content": "🔧 使用 'w' 模式可以写入文件。可以用 f-string 格式化字符串让报告更美观。"
+        },
+        {
+          "level": 3,
+          "content": "📝 示例代码结构：\n# 读取和分析数据\nstudents = []\nwith open('grades.txt', 'r') as file:\n    # ... 读取数据\n\n# 生成报告\nwith open('report.txt', 'w') as report:\n    report.write('=== 成绩分析报告 ===\\n')\n    # ... 写入详细信息"
+        }
+      ],
+      "starter_code": "# 任务：生成完整的成绩分析报告\n# 提示：结合文件读取、数据分析和文件写入\n\n",
+      "test_cases": [
+        {
+          "description": "检查是否生成了报告文件",
+          "check_file_exists": "report.txt"
+        },
+        {
+          "description": "检查报告内容是否包含必要信息",
+          "check_file_content": "report.txt",
+          "expected_contains": ["成绩分析报告", "平均分", "学生"]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "数据侦探的终极挑战",
+      "story": "恭喜！你已经掌握了数据侦探的基本技能。现在面临最后的挑战：处理一个复杂的学生数据文件，需要你综合运用所有学到的技能。",
+      "task": "处理 'students_data.csv' 文件，找出每个班级的前3名学生，计算各科目的班级平均分，并生成一份综合分析报告。",
+      "concepts": ["综合应用", "CSV处理", "复杂逻辑", "错误处理"],
+      "difficulty": 5,
+      "points": 300,
+      "hints": [
+        {
+          "level": 1,
+          "content": "💡 这是一个综合挑战，需要用到文件读取、数据分析、排序、分组等多种技能。"
+        },
+        {
+          "level": 2,
+          "content": "🔧 可以使用字典来按班级分组，列表来存储学生信息，然后进行排序和计算。"
+        },
+        {
+          "level": 3,
+          "content": "📝 建议的解题思路：\n1. 读取CSV文件\n2. 按班级分组学生数据\n3. 计算每个班级的统计信息\n4. 找出前3名学生\n5. 生成综合报告"
+        }
+      ],
+      "starter_code": "# 终极挑战：综合数据分析\n# 提示：这是对你所有技能的综合考验\n\n",
+      "test_cases": [
+        {
+          "description": "检查是否正确处理了CSV数据",
+          "check_output": true,
+          "expected_contains": ["班级", "前3名", "平均分"]
+        }
+      ]
+    }
+  ]
+}

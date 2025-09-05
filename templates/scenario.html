@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}{{ scenario.title }} - Python学习冒险{% endblock %}
+
+{% block content %}
+<!-- 场景头部 -->
+<section class="scenario-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">首页</a> > <span>{{ scenario.title }}</span>
+        </div>
+        
+        <div class="scenario-hero">
+            <div class="scenario-icon-large">{{ scenario.badge_icon }}</div>
+            <div class="scenario-info">
+                <h1>{{ scenario.title }}</h1>
+                <p class="scenario-subtitle">{{ scenario.description }}</p>
+                
+                <div class="scenario-meta">
+                    <span class="meta-item">⚡ {{ scenario.difficulty }}</span>
+                    <span class="meta-item">⏱️ {{ scenario.estimated_time }}</span>
+                    <span class="meta-item">🎯 {{ scenario.total_challenges }}个挑战</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 学习故事 -->
+<section class="scenario-story">
+    <div class="container">
+        <div class="story-content">
+            <h2>📖 学习故事</h2>
+            <p>{{ scenario.story }}</p>
+        </div>
+        
+        <div class="capability-info">
+            <h3>🐍 Python的能力边界</h3>
+            <p>{{ scenario.capability }}</p>
+        </div>
+    </div>
+</section>
+
+<!-- 技能清单 -->
+<section class="skills-section">
+    <div class="container">
+        <h2>🎯 你将学会的技能</h2>
+        <div class="skills-grid">
+            {% for skill in scenario.skills %}
+            <div class="skill-item">
+                <span class="skill-icon">✅</span>
+                <span class="skill-name">{{ skill }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- 挑战列表 -->
+<section class="challenges-section">
+    <div class="container">
+        <div class="challenges-header">
+            <h2>⚔️ 挑战关卡</h2>
+            <div class="progress-summary">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ progress.progress * 100 }}%"></div>
+                </div>
+                <span class="progress-text">{{ (progress.progress * 100) | round }}% 完成</span>
+            </div>
+        </div>
+        
+        <div class="challenges-list">
+            {% for challenge in challenges %}
+            <div class="challenge-item {% if challenge.id in progress.completed_challenges %}completed{% elif challenge.id == progress.current_challenge %}current{% elif challenge.id < progress.current_challenge %}available{% else %}locked{% endif %}">
+                
+                <div class="challenge-number">{{ challenge.id }}</div>
+                
+                <div class="challenge-content">
+                    <h3>{{ challenge.title }}</h3>
+                    <p class="challenge-desc">{{ challenge.task | truncate(100) }}</p>
+                    
+                    <div class="challenge-meta">
+                        <div class="challenge-concepts">
+                            {% for concept in challenge.concepts[:3] %}
+                            <span class="concept-tag mini">{{ concept }}</span>
+                            {% endfor %}
+                            {% if challenge.concepts | length > 3 %}
+                            <span class="concept-more">+{{ challenge.concepts | length - 3 }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="challenge-rewards">
+                            <span class="difficulty">{{ '⭐' * challenge.difficulty }}</span>
+                            <span class="points">💎 {{ challenge.points }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="challenge-actions">
+                    {% if challenge.id in progress.completed_challenges %}
+                        <span class="status-badge completed">✅ 已完成</span>
+                        <a href="/challenge/{{ scenario.id }}/{{ challenge.id }}" class="btn btn-secondary btn-small">📝 重做</a>
+                    {% elif challenge.id == progress.current_challenge %}
+                        <a href="/challenge/{{ scenario.id }}/{{ challenge.id }}" class="btn btn-primary">🚀 开始挑战</a>
+                    {% elif challenge.id < progress.current_challenge %}
+                        <span class="status-badge available">✨ 可挑战</span>
+                        <a href="/challenge/{{ scenario.id }}/{{ challenge.id }}" class="btn btn-secondary btn-small">🔄 重新挑战</a>
+                    {% else %}
+                        <span class="status-badge locked">🔒 未解锁</span>
+                        <span class="unlock-tip">完成前面的挑战后解锁</span>
+                    {% endif %}
+                </div>
+                
+                <!-- 完成状态图标 -->
+                {% if challenge.id in progress.completed_challenges %}
+                <div class="completion-icon">🏆</div>
+                {% elif challenge.id == progress.current_challenge %}
+                <div class="current-icon">🎯</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- 成就展示 -->
+{% if progress.badges_earned %}
+<section class="achievements-section">
+    <div class="container">
+        <h2>🏅 获得的成就</h2>
+        <div class="badges-grid">
+            {% for badge in progress.badges_earned %}
+            <div class="badge-item">
+                <div class="badge-icon">🏆</div>
+                <div class="badge-name">{{ badge }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 统计信息 -->
+<section class="stats-section">
+    <div class="container">
+        <h2>📊 学习统计</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ progress.completed_challenges | length }}/{{ scenario.total_challenges }}</div>
+                    <div class="stat-label">完成挑战</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">💎</div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ progress.total_points or 0 }}</div>
+                    <div class="stat-label">获得积分</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">🏅</div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ progress.badges_earned | length }}</div>
+                    <div class="stat-label">获得徽章</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">💻</div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ progress.total_code_lines or 0 }}</div>
+                    <div class="stat-label">代码行数</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 行动区域 -->
+<section class="actions-section">
+    <div class="container">
+        {% if progress.progress >= 1.0 %}
+            <div class="completion-celebration">
+                <h2>🎉 恭喜完成 {{ scenario.title }}！</h2>
+                <p>你已经掌握了数据处理的核心技能，可以继续探索其他学习场景。</p>
+                <div class="action-buttons">
+                    <a href="/" class="btn btn-primary">🗺️ 探索更多场景</a>
+                    <button onclick="resetProgress()" class="btn btn-secondary">🔄 重新开始此场景</button>
+                </div>
+            </div>
+        {% elif progress.current_challenge <= scenario.total_challenges %}
+            <div class="continue-learning">
+                <h2>🚀 继续你的学习之旅</h2>
+                <p>当前进度: {{ (progress.progress * 100) | round }}%，继续挑战下一关吧！</p>
+                <a href="/challenge/{{ scenario.id }}/{{ progress.current_challenge }}" class="btn btn-primary btn-large">
+                    🎯 继续挑战第{{ progress.current_challenge }}关
+                </a>
+            </div>
+        {% else %}
+            <div class="start-learning">
+                <h2>🎯 开始你的数据侦探之旅</h2>
+                <p>准备好接受第一个挑战了吗？</p>
+                <a href="/challenge/{{ scenario.id }}/1" class="btn btn-primary btn-large">🚀 开始第一个挑战</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function resetProgress() {
+    if (confirm('确定要重置此场景的所有进度吗？这将清除你的所有学习记录。')) {
+        fetch(`/api/reset/{{ scenario.id }}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('重置失败，请重试');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('重置失败，请重试');
+        });
+    }
+}
+</script>
+{% endblock %}
